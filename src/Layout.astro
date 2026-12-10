@@ -1,0 +1,80 @@
+---
+/*
+ * Standard-Layout des Grundgerüsts: Kopf mit Logo und Navigation, Inhalt, Fuß.
+ * Kundenseiten mit individuellem Design können ein eigenes Layout mit denselben Props angeben
+ * (Option „layout“ der Integration).
+ */
+import { getCollection } from 'astro:content';
+
+interface Props {
+  titel: string;
+  beschreibung: string;
+  site: any;
+}
+
+const { titel, beschreibung, site } = Astro.props;
+const navigation = (await getCollection('seiten'))
+  .filter((s) => s.data.inNavigation)
+  .sort((a, b) => a.data.reihenfolge - b.data.reihenfolge);
+
+const pfad = Astro.url.pathname;
+const seitenTitel = titel === site.unterzeile ? `${site.name} – ${site.unterzeile}` : `${titel} – ${site.name}`;
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{seitenTitel}</title>
+    <meta name="description" content={beschreibung} />
+    {site.noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="kopf">
+      <div class="container kopf__inner">
+        <a href="/" class="logo" aria-label={`${site.name} – Startseite`}>
+          {site.logo ? <img src={site.logo.src} alt={site.logo.alt} /> : <span class="logo__text">{site.name}</span>}
+        </a>
+        <nav aria-label="Hauptnavigation">
+          <ul class="nav">
+            {
+              navigation.map((s) => {
+                const href = `/${s.id}/`;
+                return (
+                  <li>
+                    <a href={href} aria-current={pfad === href ? 'page' : undefined}>
+                      {s.data.navigationsTitel ?? s.data.titel}
+                    </a>
+                  </li>
+                );
+              })
+            }
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="fuss">
+      <div class="container fuss__inner">
+        <div>
+          <strong>{site.name}</strong> · {site.unterzeile}<br />
+          {site.adresse.strasse}, {site.adresse.plz} {site.adresse.ort}
+        </div>
+        <div>
+          <a href={`tel:${site.telefonLink}`}>{site.telefon}</a>{' · '}<a href={`mailto:${site.email}`}
+            >{site.email}</a
+          >
+        </div>
+        <ul class="fuss__links">
+          {site.footerLinks.map((l) => <li><a href={l.link}>{l.text}</a></li>)}
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

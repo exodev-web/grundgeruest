@@ -1,0 +1,36 @@
+---
+import { inline } from '../lib/inline';
+import Bild from '../Bild.astro';
+import Button from '../Button.astro';
+import { abschnittKlasse } from '../lib/abschnitt';
+
+// Props aller Bausteine: b = Block aus dem Frontmatter, i = Position auf der Seite, site = site.json
+interface Props {
+  b: any;
+  i: number;
+  site: any;
+}
+const { b, i, site } = Astro.props;
+---
+
+<section class={abschnittKlasse(b)}>
+  <div class="container container--schmal">
+    {b.titel && <h2 set:html={inline(b.titel)} />}
+    <dl class="kontakt">
+      <dt>Telefon</dt>
+      <dd><a href={`tel:${site.telefonLink}`}>{site.telefon}</a></dd>
+      {
+        site.whatsapp && (
+          <>
+            <dt>WhatsApp</dt>
+            <dd>{site.whatsapp}</dd>
+          </>
+        )
+      }
+      <dt>E-Mail</dt>
+      <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+      <dt>Adresse</dt>
+      <dd>{site.adresse.strasse}<br />{site.adresse.plz} {site.adresse.ort}</dd>
+    </dl>
+  </div>
+</section>

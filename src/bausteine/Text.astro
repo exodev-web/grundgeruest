@@ -1,0 +1,27 @@
+---
+import { inline } from '../lib/inline';
+import Bild from '../Bild.astro';
+import Button from '../Button.astro';
+import { abschnittKlasse } from '../lib/abschnitt';
+
+// Props aller Bausteine: b = Block aus dem Frontmatter, i = Position auf der Seite, site = site.json
+interface Props {
+  b: any;
+  i: number;
+  site: any;
+}
+const { b, i, site } = Astro.props;
+---
+
+{/* Bild oben (schmal) oder links/rechts neben dem Text */}
+<section class={abschnittKlasse(b)}>
+  <div class={b.bild && b.bildPosition !== 'oben' ? 'container' : 'container container--schmal'}>
+    <div class={b.bild && b.bildPosition !== 'oben' ? `text-bild text-bild--${b.bildPosition}` : undefined}>
+      {b.bild && <Bild bild={b.bild} klasse="text__bild" />}
+      <div>
+        {b.titel && <h2 set:html={inline(b.titel)} />}
+        <p set:html={inline(b.text)} />
+      </div>
+    </div>
+  </div>
+</section>

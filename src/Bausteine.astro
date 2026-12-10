@@ -1,0 +1,67 @@
+---
+/*
+ * Rendert die Blöcke einer Seite. Jeder Blocktyp hat eine Standard-Darstellung (bausteine/*.astro);
+ * Kundenseiten können einzelne Typen ersetzen oder Sonderbausteine ergänzen
+ * (Option „bausteine“ der Integration in astro.config.mjs).
+ */
+import { bausteine as ersetzt } from 'virtual:exodev-grundgeruest';
+import { hatPlatzhalter } from './lib/inline';
+import Hero from './bausteine/Hero.astro';
+import Karten from './bausteine/Karten.astro';
+import Schritte from './bausteine/Schritte.astro';
+import Liste from './bausteine/Liste.astro';
+import Text from './bausteine/Text.astro';
+import Kontakt from './bausteine/Kontakt.astro';
+import Faq from './bausteine/Faq.astro';
+import Stimmen from './bausteine/Stimmen.astro';
+import Zahlen from './bausteine/Zahlen.astro';
+import Galerie from './bausteine/Galerie.astro';
+import Cta from './bausteine/Cta.astro';
+
+interface Props {
+  blocks: any[];
+  site: any;
+}
+
+const { blocks, site } = Astro.props;
+const komponenten: Record<string, any> = {
+  hero: Hero,
+  karten: Karten,
+  schritte: Schritte,
+  liste: Liste,
+  text: Text,
+  kontakt: Kontakt,
+  faq: Faq,
+  stimmen: Stimmen,
+  zahlen: Zahlen,
+  galerie: Galerie,
+  cta: Cta,
+  ...ersetzt,
+};
+
+// FAQ zusätzlich als strukturierte Daten für Suchmaschinen (nur ohne Platzhalter).
+const faqDaten = blocks
+  .filter((b) => b.typ === 'faq')
+  .flatMap((b) => b.fragen)
+  .filter((f: any) => !hatPlatzhalter(f.frage) && !hatPlatzhalter(f.antwort));
+const faqJson =
+  faqDaten.length > 0
+    ? JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqDaten.map((f: any) => ({
+          '@type': 'Question',
+          name: f.frage,
+          acceptedAnswer: { '@type': 'Answer', text: f.antwort.replace(/\*\*/g, '') },
+        })),
+      }).replace(/</g, '\\u003c')
+    : null;
+---
+
+{faqJson && <script type="application/ld+json" set:html={faqJson} />}
+{
+  blocks.map((b, i) => {
+    const Komponente = komponenten[b.typ];
+    return Komponente ? <Komponente b={b} i={i} site={site} /> : null;
+  })
+}

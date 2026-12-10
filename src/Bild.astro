@@ -1,0 +1,20 @@
+---
+// Ein Bild aus den Inhaltsdateien. src "platzhalter" zeigt einen sichtbaren Platzhalter,
+// alt beschreibt dann, welches Foto der Kunde noch schicken soll.
+interface Props {
+  bild: { src: string; alt: string };
+  klasse: string;
+  laden?: 'eager' | 'lazy';
+}
+const { bild, klasse, laden = 'lazy' } = Astro.props;
+---
+
+{
+  bild.src === 'platzhalter' ? (
+    <div class={`${klasse} bild-platzhalter`} role="img" aria-label={`Platzhalter: ${bild.alt}`}>
+      <span>Foto folgt: {bild.alt}</span>
+    </div>
+  ) : (
+    <img class={klasse} src={bild.src} alt={bild.alt} loading={laden} />
+  )
+}

@@ -1,0 +1,72 @@
+/*
+ * exodev-Grundgerüst als Astro-Integration.
+ *
+ * Kundenseite, astro.config.mjs:
+ *
+ *   import grundgeruest from '@exodev/grundgeruest';
+ *   export default defineConfig({
+ *     integrations: [grundgeruest({
+ *       stil: './src/design.css',                          // Farben, Schrift, eigene Styles
+ *       layout: './src/Layout.astro',                      // optional: eigenes Layout (individuelles Design)
+ *       bausteine: { hero: './src/bausteine/Hero.astro' }, // optional: Bausteine ersetzen oder Sonderbausteine ergänzen
+ *     })],
+ *   });
+ *
+ * Die Integration legt die Seiten-Route (/[...slug]) und robots.txt an. Inhalte kommen aus
+ * src/content (siehe inhalt.ts), das Design bleibt beim Kunden.
+ */
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+/**
+ * @typedef {object} Optionen
+ * @property {string | string[]} [stil] CSS-Dateien des Kunden, relativ zum Projekt; werden nach den Basis-Styles geladen.
+ * @property {string} [layout] Eigenes Layout (Props: titel, beschreibung, site; Inhalt über <slot />).
+ * @property {Record<string, string>} [bausteine] Blocktyp => Astro-Komponente (Props: b, i, site). Ersetzt Standard-Bausteine oder ergänzt Sonderbausteine.
+ */
+
+const VIRTUELL = 'virtual:exodev-grundgeruest';
+
+/**
+ * @param {Optionen} [optionen]
+ * @returns {import('astro').AstroIntegration}
+ */
+export default function grundgeruest(optionen = {}) {
+  const paket = path.dirname(fileURLToPath(import.meta.url));
+
+  return {
+    name: '@exodev/grundgeruest',
+    hooks: {
+      'astro:config:setup': ({ config, injectRoute, updateConfig }) => {
+        const wurzel = fileURLToPath(config.root);
+        const absolut = (/** @type {string} */ p) => JSON.stringify(path.resolve(wurzel, p));
+
+        /** @type {string[]} */
+        const zeilen = [];
+        for (const css of [optionen.stil ?? []].flat()) {
+          zeilen.push(`import ${absolut(css)};`);
+        }
+        zeilen.push(`export { default as Layout } from ${optionen.layout ? absolut(optionen.layout) : JSON.stringify(path.join(paket, 'Layout.astro'))};`);
+        const eintraege = Object.entries(optionen.bausteine ?? {});
+        eintraege.forEach(([, datei], n) => zeilen.push(`import B${n} from ${absolut(datei)};`));
+        zeilen.push(`export const bausteine = { ${eintraege.map(([typ], n) => `${JSON.stringify(typ)}: B${n}`).join(', ')} };`);
+        const code = zeilen.join('\n');
+
+        updateConfig({
+          vite: {
+            plugins: [
+              {
+                name: 'exodev-grundgeruest',
+                resolveId: (/** @type {string} */ id) => (id === VIRTUELL ? '\0' + VIRTUELL : undefined),
+                load: (/** @type {string} */ id) => (id === '\0' + VIRTUELL ? code : undefined),
+              },
+            ],
+          },
+        });
+
+        injectRoute({ pattern: '/[...slug]', entrypoint: path.join(paket, 'seite.astro') });
+        injectRoute({ pattern: '/robots.txt', entrypoint: path.join(paket, 'robots.txt.ts') });
+      },
+    },
+  };
+}

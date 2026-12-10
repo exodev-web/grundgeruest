@@ -1,0 +1,22 @@
+---
+import { inline } from '../lib/inline';
+import Bild from '../Bild.astro';
+import Button from '../Button.astro';
+import { abschnittKlasse } from '../lib/abschnitt';
+
+// Props aller Bausteine: b = Block aus dem Frontmatter, i = Position auf der Seite, site = site.json
+interface Props {
+  b: any;
+  i: number;
+  site: any;
+}
+const { b, i, site } = Astro.props;
+---
+
+<section class="cta">
+  <div class="container">
+    <h2 set:html={inline(b.titel)} />
+    {b.text && <p set:html={inline(b.text)} />}
+    <Button {...b.button} terminLink={site.terminLink} />
+  </div>
+</section>

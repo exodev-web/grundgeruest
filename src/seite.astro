@@ -1,0 +1,35 @@
+---
+// Wird von der Integration als Route /[...slug] eingebunden: eine Seite je Datei in src/content/seiten.
+import { getCollection, render } from 'astro:content';
+import './basis.css';
+import { Layout } from 'virtual:exodev-grundgeruest';
+import Bausteine from './Bausteine.astro';
+import { siteDaten } from './lib/site';
+
+export async function getStaticPaths() {
+  const seiten = await getCollection('seiten');
+  return seiten.map((seite) => ({
+    params: { slug: seite.id === 'index' ? undefined : seite.id },
+    props: { seite },
+  }));
+}
+
+const { seite } = Astro.props;
+const site = await siteDaten();
+const { Content } = await render(seite);
+const hatText = Boolean(seite.body && seite.body.trim().length > 0);
+---
+
+<Layout titel={seite.data.titel} beschreibung={seite.data.beschreibung} site={site}>
+  <Bausteine blocks={seite.data.blocks} site={site} />
+  {
+    hatText && (
+      <section class="abschnitt">
+        <div class="container container--schmal prosa">
+          {seite.data.blocks.length === 0 && <h1>{seite.data.titel}</h1>}
+          <Content />
+        </div>
+      </section>
+    )
+  }
+</Layout>

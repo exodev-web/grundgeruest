@@ -1,0 +1,21 @@
+---
+import { resolveLink, isExternal } from './lib/inline';
+
+interface Props {
+  text: string;
+  link: string;
+  stil?: 'primaer' | 'sekundaer';
+  terminLink: string;
+}
+
+const { text, link, stil = 'primaer', terminLink } = Astro.props;
+const href = resolveLink(link, terminLink);
+const extern = isExternal(href);
+---
+
+<a
+  class:list={['button', `button--${stil}`]}
+  href={href}
+  target={extern ? '_blank' : undefined}
+  rel={extern ? 'noopener' : undefined}>{text}</a
+>

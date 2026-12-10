@@ -1,0 +1,30 @@
+---
+import { inline } from '../lib/inline';
+import Bild from '../Bild.astro';
+import Button from '../Button.astro';
+import { abschnittKlasse } from '../lib/abschnitt';
+
+// Props aller Bausteine: b = Block aus dem Frontmatter, i = Position auf der Seite, site = site.json
+interface Props {
+  b: any;
+  i: number;
+  site: any;
+}
+const { b, i, site } = Astro.props;
+---
+
+<section class={abschnittKlasse(b)}>
+  <div class="container">
+    {b.titel && <h2 set:html={inline(b.titel)} />}
+    <ol class="schritte">
+      {
+        b.schritte.map((s: any) => (
+          <li class="schritt">
+            <h3 set:html={inline(s.titel)} />
+            <p set:html={inline(s.text)} />
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

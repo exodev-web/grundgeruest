@@ -1,0 +1,31 @@
+---
+import { inline } from '../lib/inline';
+import Bild from '../Bild.astro';
+import Button from '../Button.astro';
+import { abschnittKlasse } from '../lib/abschnitt';
+
+// Props aller Bausteine: b = Block aus dem Frontmatter, i = Position auf der Seite, site = site.json
+interface Props {
+  b: any;
+  i: number;
+  site: any;
+}
+const { b, i, site } = Astro.props;
+---
+
+<section class={b.bild ? 'hero hero--bild' : 'hero'}>
+  <div class="container">
+    {b.bild && <Bild bild={b.bild} klasse="hero__bild" laden="eager" />}
+    {i === 0 ? <h1 set:html={inline(b.titel)} /> : <h2 set:html={inline(b.titel)} />}
+    {b.text && <p class="hero__text" set:html={inline(b.text)} />}
+    {
+      b.buttons.length > 0 && (
+        <div class="buttons">
+          {b.buttons.map((btn: any) => (
+            <Button {...btn} terminLink={site.terminLink} />
+          ))}
+        </div>
+      )
+    }
+  </div>
+</section>
