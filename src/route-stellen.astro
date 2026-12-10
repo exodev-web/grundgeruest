@@ -1,0 +1,25 @@
+---
+// Detailseiten der Sammlung „stellen“ unter /stellenanzeigen/<datei>/ (von der Integration eingebunden).
+import { render } from 'astro:content';
+import './basis.css';
+import { Layout, bausteine } from 'virtual:exodev-grundgeruest';
+import Standard from './detail/StelleDetail.astro';
+import { siteDaten } from './lib/site';
+import { anreisser } from './lib/sammlungen';
+
+export async function getStaticPaths() {
+  const { stellenLaden } = await import('./lib/sammlungen');
+  const eintraege = await stellenLaden();
+  return eintraege.map((eintrag) => ({ params: { slug: eintrag.id }, props: { eintrag } }));
+}
+
+const { eintrag } = Astro.props;
+const site = await siteDaten();
+const { Content } = await render(eintrag);
+const Komponente = bausteine['stelle-detail'] ?? Standard;
+const beschreibung = eintrag.data.beschreibung ?? eintrag.data.teaser ?? (anreisser(eintrag.body, 155) || eintrag.data.titel);
+---
+
+<Layout titel={eintrag.data.titel} beschreibung={beschreibung} site={site}>
+  <Komponente eintrag={eintrag} site={site}><Content /></Komponente>
+</Layout>

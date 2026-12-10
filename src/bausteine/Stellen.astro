@@ -1,0 +1,36 @@
+---
+import { inline } from '../lib/inline';
+import Bild from '../Bild.astro';
+import Button from '../Button.astro';
+import { abschnittKlasse } from '../lib/abschnitt';
+import { stellenLaden } from '../lib/sammlungen';
+
+interface Props {
+  b: any;
+  i: number;
+  site: any;
+}
+const { b } = Astro.props;
+const stellen = await stellenLaden();
+---
+
+<section class={abschnittKlasse(b)}>
+  <div class="container container--schmal">
+    {b.titel && <h2 set:html={inline(b.titel)} />}
+    {b.text && <p set:html={inline(b.text)} />}
+    {
+      stellen.length > 0 ? (
+        <ul class="stellen">
+          {stellen.map((s) => (
+            <li>
+              <a href={`/stellenanzeigen/${s.id}/`}>{s.data.titel}</a>
+              {s.data.teaser && <span>{s.data.teaser}</span>}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="hinweis" set:html={inline(b.leer ?? 'Aktuell sind keine Stellen ausgeschrieben.')} />
+      )
+    }
+  </div>
+</section>

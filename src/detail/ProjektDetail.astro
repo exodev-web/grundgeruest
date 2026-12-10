@@ -1,0 +1,41 @@
+---
+// Standard-Detailseite eines Projekts. Ersetzbar über bausteine: { 'projekt-detail': … }.
+import Bild from '../Bild.astro';
+import { monatJahr } from '../lib/sammlungen';
+
+interface Props {
+  eintrag: any;
+  site: any;
+}
+const { eintrag } = Astro.props;
+const d = eintrag.data;
+const meta = [d.ort, d.zeitraum ?? monatJahr(d.datum)].filter(Boolean).join(', ');
+---
+
+<section class="seitenkopf">
+  <div class="container">
+    <p class="seitenkopf__pfad"><a href="/projekte/">Projekte</a>{d.kategorie && <> · {d.kategorie}</>}</p>
+    <h1>{d.titel}</h1>
+    <p class="seitenkopf__meta">{meta}</p>
+  </div>
+</section>
+<section class="abschnitt">
+  <div class="container">
+    <div class="container--schmal prosa"><slot /></div>
+    {
+      d.bilder.length > 0 && (
+        <div class="galerie">
+          {d.bilder.map((bild: any) =>
+            bild.src === 'platzhalter' ? (
+              <Bild bild={bild} klasse="galerie__bild" />
+            ) : (
+              <a href={bild.src} target="_blank" rel="noopener">
+                <Bild bild={bild} klasse="galerie__bild" />
+              </a>
+            ),
+          )}
+        </div>
+      )
+    }
+  </div>
+</section>

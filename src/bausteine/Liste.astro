@@ -1,7 +1,6 @@
 ---
 import { inline } from '../lib/inline';
 import Bild from '../Bild.astro';
-import Button from '../Button.astro';
 import { abschnittKlasse } from '../lib/abschnitt';
 
 // Props aller Bausteine: b = Block aus dem Frontmatter, i = Position auf der Seite, site = site.json
@@ -10,16 +9,21 @@ interface Props {
   i: number;
   site: any;
 }
-const { b, i, site } = Astro.props;
+const { b } = Astro.props;
 ---
 
 <section class={abschnittKlasse(b)}>
-  <div class="container container--schmal">
-    {b.titel && <h2 set:html={inline(b.titel)} />}
-    {b.einleitung && <p set:html={inline(b.einleitung)} />}
-    <ul class="liste">
-      {b.punkte.map((p: string) => <li set:html={inline(p)} />)}
-    </ul>
-    {b.hinweis && <p class="hinweis" set:html={inline(b.hinweis)} />}
+  <div class={b.bild ? 'container' : 'container container--schmal'}>
+    <div class={b.bild ? `text-bild text-bild--${b.bildPosition}` : undefined}>
+      {b.bild && <Bild bild={b.bild} klasse="text__bild" />}
+      <div>
+        {b.titel && <h2 set:html={inline(b.titel)} />}
+        {b.einleitung && <p set:html={inline(b.einleitung)} />}
+        <ul class="liste">
+          {b.punkte.map((p: string) => <li set:html={inline(p)} />)}
+        </ul>
+        {b.hinweis && <p class="hinweis" set:html={inline(b.hinweis)} />}
+      </div>
+    </div>
   </div>
 </section>

@@ -83,6 +83,11 @@ export default function grundgeruest(optionen = {}) {
 
         injectRoute({ pattern: '/[...slug]', entrypoint: path.join(paket, 'seite.astro') });
         injectRoute({ pattern: '/robots.txt', entrypoint: path.join(paket, 'robots.txt.ts') });
+        // Detailseiten der Sammlungen; Übersichten sind normale Seiten (projekte.md, news.md, stellenanzeigen.md)
+        const sammlung = (/** @type {string} */ ordner) => fs.existsSync(path.join(wurzel, 'src', 'content', ordner));
+        if (sammlung('projekte')) injectRoute({ pattern: '/projekte/[slug]', entrypoint: path.join(paket, 'route-projekte.astro') });
+        if (sammlung('news')) injectRoute({ pattern: '/news/[slug]', entrypoint: path.join(paket, 'route-news.astro') });
+        if (sammlung('stellen')) injectRoute({ pattern: '/stellenanzeigen/[slug]', entrypoint: path.join(paket, 'route-stellen.astro') });
       },
     },
   };

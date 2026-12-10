@@ -1,4 +1,5 @@
 import { defineCollection } from "astro:content";
+import { existsSync } from "node:fs";
 import { glob, file } from "astro/loaders";
 import { z } from "astro/zod";
 
@@ -24,13 +25,13 @@ const button = z.object({
   stil: z.enum(["primaer", "sekundaer"]).default("primaer"),
 });
 
-// Bilder liegen unter public/bilder/ und werden mit /bilder/<datei> referenziert.
+// Bilder liegen unter public/bilder/ (auch in Unterordnern) und werden mit /bilder/<pfad> referenziert.
 // src "platzhalter" zeigt einen sichtbaren Platzhalter; alt beschreibt dann, welches Foto fehlt.
 const bild = z.object({
   src: z
     .string()
     .regex(
-      /^(\/bilder\/[a-z0-9._-]+|platzhalter)$/i,
+      /^(\/bilder\/(?!.*\.\.)[a-z0-9._\/-]+|platzhalter)$/i,
       'Bilder müssen unter /bilder/ liegen oder "platzhalter" sein',
     ),
   alt: z.string(),
@@ -73,6 +74,8 @@ const standardBausteine = [
     einleitung: z.string().optional(),
     punkte: z.array(z.string()),
     hinweis: z.string().optional(),
+    bild: bild.optional(),
+    bildPosition: z.enum(["links", "rechts"]).default("rechts"),
   }),
   z.object({
     typ: z.literal("text"),
@@ -124,7 +127,33 @@ const standardBausteine = [
     text: z.string().optional(),
     bilder: z.array(bild),
   }),
+  // Listen aus den Sammlungen (src/content/projekte, news, stellen)
+  z.object({
+    typ: z.literal("projekte"),
+    hintergrund,
+    titel: z.string().optional(),
+    anzahl: z.number().int().positive().optional(),
+    kategorie: z.string().optional(),
+    button: button.optional(),
+  }),
+  z.object({
+    typ: z.literal("news"),
+    hintergrund,
+    titel: z.string().optional(),
+    anzahl: z.number().int().positive().optional(),
+    button: button.optional(),
+  }),
+  z.object({
+    typ: z.literal("stellen"),
+    hintergrund,
+    titel: z.string().optional(),
+    text: z.string().optional(),
+    leer: z.string().optional(),
+  }),
 ] as const;
+
+// Datumsangaben als JJJJ-MM-TT; YAML-Datumswerte werden ebenfalls akzeptiert.
+const datum = z.coerce.date();
 
 export { bild, button, hintergrund, z };
 
@@ -151,6 +180,43 @@ export function grundgeruestCollections(optionen: GrundgeruestOptionen = {}) {
     }),
   });
 
+  // Sammlungen: je Eintrag eine Datei, Detailseite unter /projekte/<datei>/ usw.
+  // Der Text des Eintrags steht im Markdown-Teil unter dem Frontmatter.
+  const projekte = defineCollection({
+    loader: glob({ pattern: "**/*.md", base: "./src/content/projekte" }),
+    schema: z.object({
+      titel: z.string(),
+      ort: z.string().optional(),
+      datum: datum,
+      // Anzeige statt Datum, z. B. „Frühjahr 2022“ (datum dient dann nur der Sortierung)
+      zeitraum: z.string().optional(),
+      kategorie: z.string().optional(),
+      beschreibung: z.string().optional(),
+      bilder: z.array(bild).default([]),
+    }),
+  });
+
+  const news = defineCollection({
+    loader: glob({ pattern: "**/*.md", base: "./src/content/news" }),
+    schema: z.object({
+      titel: z.string(),
+      datum: datum,
+      teaser: z.string().optional(),
+      bild: bild.optional(),
+      bilder: z.array(bild).default([]),
+    }),
+  });
+
+  const stellen = defineCollection({
+    loader: glob({ pattern: "**/*.md", base: "./src/content/stellen" }),
+    schema: z.object({
+      titel: z.string(),
+      teaser: z.string().optional(),
+      aktiv: z.boolean().default(true),
+      reihenfolge: z.number().default(100),
+    }),
+  });
+
   const site = defineCollection({
     loader: file("./src/content/site.json"),
     schema: z.object({
@@ -169,8 +235,18 @@ export function grundgeruestCollections(optionen: GrundgeruestOptionen = {}) {
       terminLink: z.string(),
       footerLinks: z.array(z.object({ text: z.string(), link: z.string() })),
       logo: z.object({ src: z.string(), alt: z.string() }).optional(),
+    oeffnungszeiten: z.array(z.string()).default([]),
+    social: z.array(z.object({ name: z.string(), link: z.string() })).default([]),
     }),
   });
 
-  return { seiten, site };
+  // Sammlungen nur anmelden, wenn die Website sie nutzt (Ordner vorhanden).
+  const vorhanden = (ordner: string) => existsSync(`./src/content/${ordner}`);
+  return {
+    seiten,
+    site,
+    ...(vorhanden("projekte") ? { projekte } : {}),
+    ...(vorhanden("news") ? { news } : {}),
+    ...(vorhanden("stellen") ? { stellen } : {}),
+  };
 }

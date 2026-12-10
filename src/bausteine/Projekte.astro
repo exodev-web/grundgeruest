@@ -1,0 +1,33 @@
+---
+import { inline } from '../lib/inline';
+import Bild from '../Bild.astro';
+import Button from '../Button.astro';
+import { abschnittKlasse } from '../lib/abschnitt';
+import { projekteLaden } from '../lib/sammlungen';
+
+interface Props {
+  b: any;
+  i: number;
+  site: any;
+}
+const { b, site } = Astro.props;
+const projekte = (await projekteLaden(b.kategorie)).slice(0, b.anzahl ?? undefined);
+---
+
+<section class={abschnittKlasse(b)}>
+  <div class="container">
+    {b.titel && <h2 set:html={inline(b.titel)} />}
+    <div class="projekte">
+      {
+        projekte.map((p) => (
+          <a class="projekt" href={`/projekte/${p.id}/`}>
+            {p.data.bilder[0] ? <Bild bild={p.data.bilder[0]} klasse="projekt__bild" /> : <div class="projekt__bild projekt__bild--leer" />}
+            <span class="projekt__titel">{p.data.titel}</span>
+            {p.data.ort && <span class="projekt__ort">{p.data.ort}</span>}
+          </a>
+        ))
+      }
+    </div>
+    {b.button && <div class="buttons"><Button {...b.button} terminLink={site.terminLink} /></div>}
+  </div>
+</section>

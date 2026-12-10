@@ -29,6 +29,14 @@ const { b, i, site } = Astro.props;
       }
       <dt>E-Mail</dt>
       <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+      {
+        site.oeffnungszeiten?.length > 0 && (
+          <>
+            <dt>Öffnungszeiten</dt>
+            <dd>{site.oeffnungszeiten.map((z: string, n: number) => <>{n > 0 && <br />}{z}</>)}</dd>
+          </>
+        )
+      }
       <dt>Adresse</dt>
       <dd>{site.adresse.strasse}<br />{site.adresse.plz} {site.adresse.ort}</dd>
     </dl>

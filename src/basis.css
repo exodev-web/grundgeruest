@@ -536,3 +536,127 @@ a {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Seitenkopf der Detailseiten (Projekte, News, Stellen) */
+.seitenkopf {
+  background: var(--farbe-hell);
+  padding: clamp(2rem, 5vw, 3.5rem) 0;
+}
+.seitenkopf h1 {
+  margin-bottom: 0.25em;
+}
+.seitenkopf__pfad {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+}
+.seitenkopf__meta {
+  margin: 0;
+  color: var(--farbe-text-leise);
+  font-size: 1.1rem;
+}
+.prosa > :last-child {
+  margin-bottom: 0;
+}
+.prosa + .galerie,
+.galerie--news {
+  margin-top: 2rem;
+}
+.galerie__bild--frei {
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+/* Projekte */
+.projekte {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.25rem;
+}
+.projekt {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+}
+.projekt__bild {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius);
+  margin-bottom: 0.75rem;
+  background: var(--farbe-hell);
+}
+.projekt__titel {
+  font-weight: 600;
+  color: var(--farbe-dunkel);
+}
+.projekt:hover .projekt__titel {
+  color: var(--farbe-akzent-dunkel);
+}
+.projekt__ort {
+  color: var(--farbe-text-leise);
+  font-size: 0.95rem;
+}
+
+/* News */
+.news-liste {
+  display: grid;
+  gap: 2rem;
+}
+.news-eintrag {
+  display: grid;
+  gap: 1.25rem;
+}
+@media (min-width: 40rem) {
+  .news-eintrag:has(.news-eintrag__bild) {
+    grid-template-columns: 220px 1fr;
+  }
+}
+.news-eintrag__bild {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+.news-eintrag h3 {
+  margin-bottom: 0.25rem;
+}
+.news-eintrag h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+.news-eintrag__datum {
+  color: var(--farbe-text-leise);
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+.news-eintrag__mehr {
+  font-weight: 600;
+}
+
+/* Stellen */
+.stellen {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.stellen li {
+  border: 1px solid var(--farbe-rand);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+}
+.stellen a {
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+.stelle__kontakt {
+  margin-top: 2rem;
+}
+.prosa:empty {
+  display: none;
+}

@@ -71,6 +71,20 @@ const seitenTitel = titel === site.unterzeile ? `${site.name} – ${site.unterze
           <a href={`tel:${site.telefonLink}`}>{site.telefon}</a>{' · '}<a href={`mailto:${site.email}`}
             >{site.email}</a
           >
+          {site.oeffnungszeiten.length > 0 && <><br />{site.oeffnungszeiten.join(' · ')}</>}
+          {
+            site.social.length > 0 && (
+              <>
+                <br />
+                {site.social.map((s: any, n: number) => (
+                  <>
+                    {n > 0 && ' · '}
+                    <a href={s.link} target="_blank" rel="noopener">{s.name}</a>
+                  </>
+                ))}
+              </>
+            )
+          }
         </div>
         <ul class="fuss__links">
           {site.footerLinks.map((l) => <li><a href={l.link}>{l.text}</a></li>)}

@@ -17,6 +17,9 @@ import Stimmen from './bausteine/Stimmen.astro';
 import Zahlen from './bausteine/Zahlen.astro';
 import Galerie from './bausteine/Galerie.astro';
 import Cta from './bausteine/Cta.astro';
+import Projekte from './bausteine/Projekte.astro';
+import News from './bausteine/News.astro';
+import Stellen from './bausteine/Stellen.astro';
 
 interface Props {
   blocks: any[];
@@ -36,6 +39,9 @@ const komponenten: Record<string, any> = {
   zahlen: Zahlen,
   galerie: Galerie,
   cta: Cta,
+  projekte: Projekte,
+  news: News,
+  stellen: Stellen,
   ...ersetzt,
 };
 

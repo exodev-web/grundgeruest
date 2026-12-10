@@ -1,0 +1,37 @@
+---
+import { inline } from '../lib/inline';
+import Bild from '../Bild.astro';
+import Button from '../Button.astro';
+import { abschnittKlasse } from '../lib/abschnitt';
+import { newsLaden, datumLang, anreisser } from '../lib/sammlungen';
+
+interface Props {
+  b: any;
+  i: number;
+  site: any;
+}
+const { b, site } = Astro.props;
+const news = (await newsLaden()).slice(0, b.anzahl ?? undefined);
+---
+
+<section class={abschnittKlasse(b)}>
+  <div class="container">
+    {b.titel && <h2 set:html={inline(b.titel)} />}
+    <div class="news-liste">
+      {
+        news.map((n) => (
+          <article class="news-eintrag">
+            {(n.data.bild ?? n.data.bilder[0]) && <a href={`/news/${n.id}/`} tabindex="-1"><Bild bild={n.data.bild ?? n.data.bilder[0]} klasse="news-eintrag__bild" /></a>}
+            <div>
+              <h3><a href={`/news/${n.id}/`}>{n.data.titel}</a></h3>
+              <p class="news-eintrag__datum">{datumLang(n.data.datum)}</p>
+              <p>{n.data.teaser ?? anreisser(n.body)}</p>
+              <a class="news-eintrag__mehr" href={`/news/${n.id}/`}>Weiterlesen</a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+    {b.button && <div class="buttons"><Button {...b.button} terminLink={site.terminLink} /></div>}
+  </div>
+</section>

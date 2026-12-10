@@ -33,6 +33,18 @@ export const collections = grundgeruestCollections({
 });
 ```
 
+## Sammlungen: Projekte, News, Stellen
+
+Optional, aktiv sobald der Ordner existiert:
+
+- `src/content/projekte/*.md` → Detailseiten `/projekte/<datei>/`, Liste mit Baustein `projekte` (titel, anzahl, kategorie, button)
+- `src/content/news/*.md` → `/news/<datei>/`, Baustein `news` (titel, anzahl, button)
+- `src/content/stellen/*.md` → `/stellenanzeigen/<datei>/`, Baustein `stellen` (titel, text, leer)
+
+Der Text eines Eintrags steht im Markdown-Teil. Übersichtsseiten sind normale Seiten (`projekte.md`, `news.md`, `stellenanzeigen.md`) mit dem jeweiligen Baustein. Detailseiten lassen sich über `bausteine: { 'projekt-detail' | 'news-detail' | 'stelle-detail': … }` ersetzen.
+
+`site.json` kennt zusätzlich `oeffnungszeiten` (Liste von Zeilen) und `social` ([{ name, link }]). In Texten sind Links als `[Text](https://…)` erlaubt.
+
 ## Besucherstatistik
 
 Optional über Matomo (matomo.exodev.de) ohne Cookies und nur nach Zustimmung. Aktiv, sobald `src/einstellungen.json` eine `matomoId` enthält; diese Datei schreibt nur die Zentrale. Der Hinweis erscheint dann auf allen Seiten; eigene Layouts brauchen einen Link oder Button mit `data-statistik-einstellungen`, damit Besucher ihre Wahl ändern können (das Standard-Layout hat ihn im Fuß).

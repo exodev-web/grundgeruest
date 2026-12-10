@@ -1,0 +1,35 @@
+---
+// Standard-Detailseite einer News. Ersetzbar über bausteine: { 'news-detail': … }.
+import Bild from '../Bild.astro';
+import { datumLang } from '../lib/sammlungen';
+
+interface Props {
+  eintrag: any;
+  site: any;
+}
+const { eintrag } = Astro.props;
+const d = eintrag.data;
+const bilder = [d.bild, ...d.bilder].filter(Boolean);
+---
+
+<section class="seitenkopf">
+  <div class="container">
+    <p class="seitenkopf__pfad"><a href="/news/">News</a></p>
+    <h1>{d.titel}</h1>
+    <p class="seitenkopf__meta">{datumLang(d.datum)}</p>
+  </div>
+</section>
+<section class="abschnitt">
+  <div class="container container--schmal">
+    <div class="prosa"><slot /></div>
+    {
+      bilder.length > 0 && (
+        <div class="galerie galerie--news">
+          {bilder.map((bild: any) => (
+            <Bild bild={bild} klasse="galerie__bild galerie__bild--frei" />
+          ))}
+        </div>
+      )
+    }
+  </div>
+</section>

@@ -1,0 +1,25 @@
+---
+// Standard-Detailseite einer Stellenanzeige. Ersetzbar über bausteine: { 'stelle-detail': … }.
+interface Props {
+  eintrag: any;
+  site: any;
+}
+const { eintrag, site } = Astro.props;
+const d = eintrag.data;
+---
+
+<section class="seitenkopf">
+  <div class="container">
+    <p class="seitenkopf__pfad"><a href="/stellenanzeigen/">Stellenanzeigen</a></p>
+    <h1>{d.titel}</h1>
+    {d.teaser && <p class="seitenkopf__meta">{d.teaser}</p>}
+  </div>
+</section>
+<section class="abschnitt">
+  <div class="container container--schmal prosa">
+    <slot />
+    <p class="stelle__kontakt">
+      Fragen? Rufen Sie an: <a href={`tel:${site.telefonLink}`}>{site.telefon}</a>
+    </p>
+  </div>
+</section>
