@@ -33,6 +33,10 @@ export const collections = grundgeruestCollections({
 });
 ```
 
+## Besucherstatistik
+
+Optional über Matomo (matomo.exodev.de) ohne Cookies und nur nach Zustimmung. Aktiv, sobald `src/einstellungen.json` eine `matomoId` enthält; diese Datei schreibt nur die Zentrale. Der Hinweis erscheint dann auf allen Seiten; eigene Layouts brauchen einen Link oder Button mit `data-statistik-einstellungen`, damit Besucher ihre Wahl ändern können (das Standard-Layout hat ihn im Fuß).
+
 ## Design-Stufen
 
 - **Baukasten:** nur `stil` mit Farben und Schrift (CSS-Variablen aus `basis.css`).

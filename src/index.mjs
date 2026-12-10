@@ -14,9 +14,15 @@
  *
  * Die Integration legt die Seiten-Route (/[...slug]) und robots.txt an. Inhalte kommen aus
  * src/content (siehe inhalt.ts), das Design bleibt beim Kunden.
+ *
+ * src/einstellungen.json pflegt nur die Zentrale (nicht die KI), z. B. { "matomoId": 7 }.
+ * Mit matomoId wird die Besucherstatistik samt Zustimmungshinweis auf allen Seiten eingebunden.
  */
 import { fileURLToPath } from 'node:url';
+import fs from 'node:fs';
 import path from 'node:path';
+
+const MATOMO_URL = 'https://matomo.exodev.de/';
 
 /**
  * @typedef {object} Optionen
@@ -37,8 +43,11 @@ export default function grundgeruest(optionen = {}) {
   return {
     name: '@exodev/grundgeruest',
     hooks: {
-      'astro:config:setup': ({ config, injectRoute, updateConfig }) => {
+      'astro:config:setup': ({ config, injectRoute, injectScript, updateConfig }) => {
         const wurzel = fileURLToPath(config.root);
+        const einstellungsDatei = path.join(wurzel, 'src', 'einstellungen.json');
+        const einstellungen = fs.existsSync(einstellungsDatei) ? JSON.parse(fs.readFileSync(einstellungsDatei, 'utf8')) : {};
+        const matomoId = Number.isInteger(einstellungen.matomoId) && einstellungen.matomoId > 0 ? einstellungen.matomoId : null;
         const absolut = (/** @type {string} */ p) => JSON.stringify(path.resolve(wurzel, p));
 
         /** @type {string[]} */
@@ -50,7 +59,15 @@ export default function grundgeruest(optionen = {}) {
         const eintraege = Object.entries(optionen.bausteine ?? {});
         eintraege.forEach(([, datei], n) => zeilen.push(`import B${n} from ${absolut(datei)};`));
         zeilen.push(`export const bausteine = { ${eintraege.map(([typ], n) => `${JSON.stringify(typ)}: B${n}`).join(', ')} };`);
+        zeilen.push(`export const einstellungen = ${JSON.stringify({ matomoId })};`);
         const code = zeilen.join('\n');
+
+        if (matomoId) {
+          injectScript(
+            'page',
+            `import { statistik } from ${JSON.stringify(path.join(paket, 'statistik.js'))}; statistik(${matomoId}, ${JSON.stringify(MATOMO_URL)});`,
+          );
+        }
 
         updateConfig({
           vite: {

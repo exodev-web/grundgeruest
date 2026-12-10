@@ -487,3 +487,52 @@ a {
 .hero__bild.bild-platzhalter {
   aspect-ratio: 16 / 6;
 }
+
+/* Hinweis zur Besucherstatistik (nur wenn Matomo aktiv ist) */
+.statistik-hinweis {
+  position: fixed;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1000;
+  max-width: 34rem;
+  margin-left: auto;
+  background: #fff;
+  color: var(--farbe-text);
+  border: 1px solid var(--farbe-rand);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  padding: 1.25rem;
+  font-size: 0.95rem;
+}
+.statistik-hinweis p {
+  margin: 0 0 1rem;
+}
+.statistik-hinweis__knoepfe {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+}
+.statistik-hinweis button {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.6rem 1.2rem;
+  border-radius: var(--radius);
+  border: 2px solid var(--farbe-dunkel);
+  background: #fff;
+  color: var(--farbe-dunkel);
+  cursor: pointer;
+}
+.statistik-hinweis button[data-wahl='ja'] {
+  background: var(--farbe-dunkel);
+  color: #fff;
+}
+.fuss__statistik {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

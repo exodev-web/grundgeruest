@@ -5,6 +5,7 @@
  * (Option „layout“ der Integration).
  */
 import { getCollection } from 'astro:content';
+import { einstellungen } from 'virtual:exodev-grundgeruest';
 
 interface Props {
   titel: string;
@@ -73,6 +74,15 @@ const seitenTitel = titel === site.unterzeile ? `${site.name} – ${site.unterze
         </div>
         <ul class="fuss__links">
           {site.footerLinks.map((l) => <li><a href={l.link}>{l.text}</a></li>)}
+          {
+            einstellungen.matomoId && (
+              <li>
+                <button type="button" class="fuss__statistik" data-statistik-einstellungen>
+                  Statistik-Einstellungen
+                </button>
+              </li>
+            )
+          }
         </ul>
       </div>
     </footer>
