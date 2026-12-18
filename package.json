@@ -1,7 +1,7 @@
 {
   "name": "@exodev/grundgeruest",
   "version": "1.0.0",
-  "description": "exodev-Grundgerüst: Inhaltsmodell, Bausteine und Seiten-Route für Kundenwebsites (Website per WhatsApp)",
+  "description": "exodev-Grundger\u00fcst: Inhaltsmodell, Bausteine und Seiten-Route f\u00fcr Kundenwebsites (Website per WhatsApp)",
   "type": "module",
   "exports": {
     ".": "./src/index.mjs",
@@ -11,9 +11,12 @@
     "./Button.astro": "./src/Button.astro",
     "./bausteine/*": "./src/bausteine/*",
     "./lib/*": "./src/lib/*.ts",
-    "./basis.css": "./src/basis.css"
+    "./basis.css": "./src/basis.css",
+    "./Meta.astro": "./src/Meta.astro"
   },
-  "files": ["src"],
+  "files": [
+    "src"
+  ],
   "peerDependencies": {
     "astro": "^7.4.0"
   }

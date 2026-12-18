@@ -5,6 +5,7 @@ import './basis.css';
 import { Layout } from 'virtual:exodev-grundgeruest';
 import Bausteine from './Bausteine.astro';
 import { siteDaten } from './lib/site';
+import { erstesBild } from './lib/teilen';
 
 export async function getStaticPaths() {
   const seiten = await getCollection('seiten');
@@ -20,7 +21,7 @@ const { Content } = await render(seite);
 const hatText = Boolean(seite.body && seite.body.trim().length > 0);
 ---
 
-<Layout titel={seite.data.titel} beschreibung={seite.data.beschreibung} site={site}>
+<Layout titel={seite.data.titel} beschreibung={seite.data.beschreibung} site={site} bild={erstesBild(seite.data.blocks)}>
   <Bausteine blocks={seite.data.blocks} site={site} />
   {
     hatText && (

@@ -6,14 +6,17 @@
  */
 import { getCollection } from 'astro:content';
 import { einstellungen } from 'virtual:exodev-grundgeruest';
+import Meta from './Meta.astro';
 
 interface Props {
   titel: string;
   beschreibung: string;
   site: any;
+  /** Vorschaubild für Link-Vorschauen (optional, sonst das Logo) */
+  bild?: { src: string; alt: string };
 }
 
-const { titel, beschreibung, site } = Astro.props;
+const { titel, beschreibung, site, bild } = Astro.props;
 const navigation = (await getCollection('seiten'))
   .filter((s) => s.data.inNavigation)
   .sort((a, b) => a.data.reihenfolge - b.data.reihenfolge);
@@ -30,6 +33,7 @@ const seitenTitel = titel === site.unterzeile ? `${site.name} – ${site.unterze
     <title>{seitenTitel}</title>
     <meta name="description" content={beschreibung} />
     {site.noindex && <meta name="robots" content="noindex, nofollow" />}
+    <Meta titel={seitenTitel} beschreibung={beschreibung} bild={bild} site={site} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>

@@ -1,0 +1,27 @@
+---
+/*
+ * Angaben für Link-Vorschauen (Open Graph). Gehört in den <head> jedes Layouts:
+ *   <Meta titel={seitenTitel} beschreibung={beschreibung} bild={bild} site={site} />
+ */
+import { basisUrl } from './lib/teilen';
+
+interface Props {
+  titel: string;
+  beschreibung: string;
+  bild?: { src: string; alt: string };
+  site: any;
+}
+const { titel, beschreibung, bild, site } = Astro.props;
+const basis = basisUrl(Astro.site);
+const vorschau = bild ?? site.logo;
+const absolut = (pfad: string) => (/^https?:\/\//.test(pfad) ? pfad : basis + pfad);
+---
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={titel} />
+<meta property="og:description" content={beschreibung} />
+{basis && <meta property="og:url" content={absolut(Astro.url.pathname)} />}
+{vorschau && basis && <meta property="og:image" content={absolut(vorschau.src)} />}
+{vorschau && <meta property="og:image:alt" content={vorschau.alt} />}
+<meta name="twitter:card" content={bild ? 'summary_large_image' : 'summary'} />

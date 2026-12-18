@@ -6,6 +6,7 @@ import { Layout, bausteine } from 'virtual:exodev-grundgeruest';
 import Standard from './detail/StelleDetail.astro';
 import { siteDaten } from './lib/site';
 import { anreisser } from './lib/sammlungen';
+import { erstesBild } from './lib/teilen';
 
 export async function getStaticPaths() {
   const { stellenLaden } = await import('./lib/sammlungen');
@@ -20,6 +21,6 @@ const Komponente = bausteine['stelle-detail'] ?? Standard;
 const beschreibung = eintrag.data.beschreibung ?? eintrag.data.teaser ?? (anreisser(eintrag.body, 155) || eintrag.data.titel);
 ---
 
-<Layout titel={eintrag.data.titel} beschreibung={beschreibung} site={site}>
+<Layout titel={eintrag.data.titel} beschreibung={beschreibung} site={site} bild={erstesBild(eintrag.data)}>
   <Komponente eintrag={eintrag} site={site}><Content /></Komponente>
 </Layout>
