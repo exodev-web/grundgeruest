@@ -20,6 +20,7 @@
  */
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 
 const MATOMO_URL = 'https://matomo.exodev.de/';
@@ -46,7 +47,10 @@ export default function grundgeruest(optionen = {}) {
       'astro:config:setup': ({ config, injectRoute, injectScript, updateConfig }) => {
         const wurzel = fileURLToPath(config.root);
         const einstellungsDatei = path.join(wurzel, 'src', 'einstellungen.json');
-        const einstellungen = fs.existsSync(einstellungsDatei) ? JSON.parse(fs.readFileSync(einstellungsDatei, 'utf8')) : {};
+        const einstellungenRoh = fs.existsSync(einstellungsDatei) ? fs.readFileSync(einstellungsDatei, 'utf8') : '';
+        const einstellungen = einstellungenRoh ? JSON.parse(einstellungenRoh) : {};
+        // Kennung der Einstellungen: die Zentrale erkennt daran, wann neue Einstellungen online sind
+        const kennung = einstellungenRoh ? createHash('sha256').update(einstellungenRoh).digest('hex').slice(0, 16) : null;
         const matomoId = Number.isInteger(einstellungen.matomoId) && einstellungen.matomoId > 0 ? einstellungen.matomoId : null;
         const absolut = (/** @type {string} */ p) => JSON.stringify(path.resolve(wurzel, p));
 
@@ -60,7 +64,7 @@ export default function grundgeruest(optionen = {}) {
         eintraege.forEach(([, datei], n) => zeilen.push(`import B${n} from ${absolut(datei)};`));
         zeilen.push(`export const bausteine = { ${eintraege.map(([typ], n) => `${JSON.stringify(typ)}: B${n}`).join(', ')} };`);
         const formular = typeof einstellungen.formular === 'string' && /^https:\/\/[a-z0-9.-]+\/f\/[a-f0-9]{24}$/.test(einstellungen.formular) ? einstellungen.formular : null;
-        zeilen.push(`export const einstellungen = ${JSON.stringify({ matomoId, formular })};`);
+        zeilen.push(`export const einstellungen = ${JSON.stringify({ matomoId, formular, kennung })};`);
         const code = zeilen.join('\n');
 
         if (matomoId) {

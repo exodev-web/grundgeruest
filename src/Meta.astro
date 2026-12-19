@@ -4,6 +4,7 @@
  *   <Meta titel={seitenTitel} beschreibung={beschreibung} bild={bild} site={site} />
  */
 import { basisUrl } from './lib/teilen';
+import { einstellungen } from 'virtual:exodev-grundgeruest';
 
 interface Props {
   titel: string;
@@ -25,3 +26,4 @@ const absolut = (pfad: string) => (/^https?:\/\//.test(pfad) ? pfad : basis + pf
 {vorschau && basis && <meta property="og:image" content={absolut(vorschau.src)} />}
 {vorschau && <meta property="og:image:alt" content={vorschau.alt} />}
 <meta name="twitter:card" content={bild ? 'summary_large_image' : 'summary'} />
+{einstellungen.kennung && <meta name="exodev-einstellungen" content={einstellungen.kennung} />}
