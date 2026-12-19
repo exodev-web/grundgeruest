@@ -1,0 +1,93 @@
+---
+/*
+ * Kontaktformular. Die Anfrage geht an den Formular-Dienst von exodev (formulare.exodev.de), der sie per E-Mail
+ * an den Kunden zustellt – auf der Website selbst läuft kein Server-Code. Funktioniert ohne JavaScript:
+ * Nach dem Absenden springt der Dienst zurück auf diese Seite mit #formular-gesendet, #formular-fehler oder
+ * #formular-wartung, die passende Meldung wird per CSS (:target) eingeblendet.
+ */
+import { inline } from '../lib/inline';
+import { abschnittKlasse } from '../lib/abschnitt';
+import { basisUrl } from '../lib/teilen';
+import { einstellungen } from 'virtual:exodev-grundgeruest';
+
+interface Props {
+  b: any;
+  i: number;
+  site: any;
+}
+const { b, site } = Astro.props;
+const ziel = einstellungen.formular;
+const zurueck = basisUrl(Astro.site) + Astro.url.pathname;
+const kontakt = `<a href="tel:${site.telefonLink}">${site.telefon}</a> oder <a href="mailto:${site.email}">${site.email}</a>`;
+---
+
+<section class={abschnittKlasse(b, 'formular-abschnitt')}>
+  <div class="container container--schmal">
+    {b.titel && <h2 set:html={inline(b.titel)} />}
+    {b.text && <p set:html={inline(b.text)} />}
+
+    <div class="formular__meldung formular__meldung--ok" id="formular-gesendet" role="status">
+      <strong>Vielen Dank für Ihre Nachricht!</strong> Wir melden uns so schnell wie möglich bei Ihnen.
+    </div>
+    <div class="formular__meldung formular__meldung--fehler" id="formular-fehler" role="alert">
+      <strong>Ihre Nachricht konnte nicht gesendet werden.</strong> Bitte prüfen Sie Ihre Angaben und versuchen Sie es noch einmal – oder erreichen Sie uns direkt unter <Fragment set:html={kontakt} />.
+    </div>
+    <div class="formular__meldung formular__meldung--fehler" id="formular-wartung" role="alert">
+      <strong>Das Formular ist gerade nicht verfügbar.</strong> Bitte erreichen Sie uns direkt unter <Fragment set:html={kontakt} />.
+    </div>
+
+    {
+      ziel ? (
+        <form class="formular" method="post" action={ziel} data-formular>
+          <input type="hidden" name="zurueck" value={zurueck} />
+          <input type="hidden" name="geladen" value="" />
+          <div class="formular__falle" aria-hidden="true">
+            <label>
+              Bitte leer lassen <input type="text" name="webseite" tabindex="-1" autocomplete="off" />
+            </label>
+          </div>
+          <div class="formular__reihe">
+            <label>
+              Name*
+              <input type="text" name="name" required maxlength="200" autocomplete="name" />
+            </label>
+            <label>
+              E-Mail*
+              <input type="email" name="email" required maxlength="254" autocomplete="email" />
+            </label>
+          </div>
+          {b.telefon && (
+            <label>
+              Telefon
+              <input type="tel" name="telefon" maxlength="50" autocomplete="tel" />
+            </label>
+          )}
+          <label>
+            Nachricht*
+            <textarea name="nachricht" required maxlength="5000" rows="6" />
+          </label>
+          <label class="formular__einwilligung">
+            <input type="checkbox" name="datenschutz" value="1" required />
+            <span>
+              Ich bin einverstanden, dass meine Angaben zur Beantwortung meiner Anfrage verwendet werden. Mehr dazu in der <a href="/datenschutz/">Datenschutzerklärung</a>.*
+            </span>
+          </label>
+          <button type="submit" class="button button--primaer">{b.button}</button>
+          <p class="formular__hinweis">* Pflichtfeld</p>
+        </form>
+      ) : (
+        <p class="hinweis">
+          Schreiben Sie uns gern eine Nachricht: <Fragment set:html={kontakt} />.
+        </p>
+      )
+    }
+  </div>
+</section>
+
+<script>
+  // Mit JavaScript: genaue Rücksprung-Adresse (z. B. in Vorschauen) und Ladezeit für den Spamschutz
+  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-formular]')) {
+    (form.elements.namedItem('zurueck') as HTMLInputElement).value = location.href.split('#')[0];
+    (form.elements.namedItem('geladen') as HTMLInputElement).value = String(Date.now());
+  }
+</script>

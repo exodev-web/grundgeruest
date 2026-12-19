@@ -143,6 +143,15 @@ const standardBausteine = [
     anzahl: z.number().int().positive().optional(),
     button: button.optional(),
   }),
+  // Kontaktformular; Ziel-Adresse kommt aus src/einstellungen.json (pflegt die Zentrale)
+  z.object({
+    typ: z.literal("formular"),
+    hintergrund,
+    titel: z.string().optional(),
+    text: z.string().optional(),
+    telefon: z.boolean().default(true),
+    button: z.string().default("Nachricht senden"),
+  }),
   z.object({
     typ: z.literal("stellen"),
     hintergrund,

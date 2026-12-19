@@ -59,7 +59,8 @@ export default function grundgeruest(optionen = {}) {
         const eintraege = Object.entries(optionen.bausteine ?? {});
         eintraege.forEach(([, datei], n) => zeilen.push(`import B${n} from ${absolut(datei)};`));
         zeilen.push(`export const bausteine = { ${eintraege.map(([typ], n) => `${JSON.stringify(typ)}: B${n}`).join(', ')} };`);
-        zeilen.push(`export const einstellungen = ${JSON.stringify({ matomoId })};`);
+        const formular = typeof einstellungen.formular === 'string' && /^https:\/\/[a-z0-9.-]+\/f\/[a-f0-9]{24}$/.test(einstellungen.formular) ? einstellungen.formular : null;
+        zeilen.push(`export const einstellungen = ${JSON.stringify({ matomoId, formular })};`);
         const code = zeilen.join('\n');
 
         if (matomoId) {

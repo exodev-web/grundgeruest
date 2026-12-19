@@ -45,6 +45,10 @@ Der Text eines Eintrags steht im Markdown-Teil. Übersichtsseiten sind normale S
 
 `site.json` kennt zusätzlich `oeffnungszeiten` (Liste von Zeilen) und `social` ([{ name, link }]). In Texten sind Links als `[Text](https://…)` erlaubt.
 
+## Kontaktformular
+
+Baustein `formular` (titel, text, telefon, button). Die Anfragen gehen an den Formular-Dienst von exodev (`formulare.exodev.de`, Teil der Zentrale), der sie per E-Mail an den Kunden schickt – auf der Website läuft kein Server-Code. Die Formular-Adresse schreibt die Zentrale als `formular` in `src/einstellungen.json`, sobald dort ein Empfänger hinterlegt ist; ohne sie zeigt der Baustein nur Telefon und E-Mail. Ergebnis-Meldungen erscheinen ohne JavaScript über `#formular-gesendet`, `#formular-fehler` und `#formular-wartung`.
+
 ## Besucherstatistik
 
 Optional über Matomo (matomo.exodev.de) ohne Cookies und nur nach Zustimmung. Aktiv, sobald `src/einstellungen.json` eine `matomoId` enthält; diese Datei schreibt nur die Zentrale. Der Hinweis erscheint dann auf allen Seiten; eigene Layouts brauchen einen Link oder Button mit `data-statistik-einstellungen`, damit Besucher ihre Wahl ändern können (das Standard-Layout hat ihn im Fuß).

@@ -660,3 +660,85 @@ a {
 .prosa:empty {
   display: none;
 }
+
+/* Kontaktformular */
+.formular {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.formular__reihe {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 40rem) {
+  .formular__reihe {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.formular label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.formular input:not([type='checkbox']),
+.formular textarea {
+  font: inherit;
+  font-weight: 400;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--farbe-rand);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--farbe-text);
+  width: 100%;
+}
+.formular input:focus,
+.formular textarea:focus {
+  outline: 2px solid var(--farbe-akzent);
+  outline-offset: 1px;
+}
+.formular__einwilligung {
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  font-weight: 400 !important;
+}
+.formular__einwilligung input {
+  margin-top: 0.3rem;
+}
+.formular button {
+  justify-self: start;
+  cursor: pointer;
+}
+.formular__hinweis {
+  font-size: 0.85rem;
+  color: var(--farbe-text-leise);
+  margin: 0;
+}
+.formular__falle {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.formular__meldung {
+  display: none;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius);
+  margin: 1rem 0;
+}
+.formular__meldung:target {
+  scroll-margin-top: 2rem;
+  display: block;
+}
+.formular__meldung--ok {
+  background: #e7f6e9;
+  border: 1px solid #9fd4a6;
+  color: #1f5a28;
+}
+.formular__meldung--fehler {
+  background: #fdecea;
+  border: 1px solid #f1a7a0;
+  color: #7a1d14;
+}
